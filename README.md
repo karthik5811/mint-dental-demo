@@ -1,0 +1,29 @@
+# Mint Dental
+
+Fictional portfolio demo. Use synthetic data only. The dashboard is open by design. Each browser has a random workspace ID stored in localStorage. This is not patient authentication. Demo workspaces expire after 90 days without writes.
+
+## Run locally
+
+Use Node 24 and npm. Run npm ci on a new checkout, then npm run dev. Open http://127.0.0.1:8787. Restart after frontend edits. Run node test.mjs in a second terminal for the API smoke test.
+
+## Deploy to Cloudflare
+
+1. Run npx wrangler login and sign in.
+2. Run npm run deploy. Accept D1 provisioning if prompted. The Worker creates its table on first use.
+3. Open the printed workers.dev URL. If Wrangler needs a database ID, run npx wrangler d1 create mint-dental-demo and add the returned database_id beside database_name in wrangler.jsonc, then deploy again.
+
+## Demo walkthrough
+
+Ask Mint AI about hours, submit a contact enquiry, book tomorrow and open Dashboard. Calendar defaults to tomorrow. Notifications shows previews. Mark a visit complete to add its listed fee to revenue. Use My visits to reschedule or cancel a personal booking. All times use UTC. Staff can block entire days. Hourly checks queue one reminder within 24 hours before each non-sample visit.
+
+## Optional provider testing
+
+No secrets required for the FAQ fallback or previews. For local provider testing create .dev.vars with one NAME=value per line. For a private deployment use npx wrangler secret put NAME for each setting. Keep paid integrations disabled on public demos until you add abuse protection, authentication and rate limits.
+
+- OPENAI_API_KEY enables gpt-4o-mini for service questions. Only the current question is sent.
+- RESEND_API_KEY, FROM_EMAIL (verified sender), TEST_EMAIL enable email to a fixed test inbox.
+- WA_TOKEN, WA_ID (phone number ID), WA_VERSION (Graph version including v), TEST_PHONE (international digits) enable opted-in WhatsApp text notifications to a fixed test phone. Use an active customer service window. Outside that window Meta requires approved templates, which this demo does not implement.
+
+Accepted means the provider accepted the API request. Delivery and retries are not tracked. No incoming WhatsApp webhook. Customer UI supports English and Spanish. Dashboard and notification previews use English.
+
+Portrait from [Pexels](https://www.pexels.com/photo/774909/).

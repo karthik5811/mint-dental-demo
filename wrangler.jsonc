@@ -1,0 +1,9 @@
+{
+  "name": "mint-dental-demo",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./dist" },
+  "d1_databases": [{ "binding": "DB", "database_name": "mint-dental-demo", "database_id": "313301a6-fae4-4b57-a034-27b8567ceb2c" }],
+  "triggers": { "crons": ["0 * * * *"] },
+}
+
