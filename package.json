@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "build": "vite build",
+    "build:cloudflare": "npm run build",
     "dev": "vite build && wrangler dev",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "npm run build:cloudflare && wrangler deploy"
   },
   "keywords": [],
   "author": "",

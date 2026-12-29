@@ -8,7 +8,7 @@ Use Node 24 and npm. Run npm ci on a new checkout, then npm run dev. Open http:/
 
 ## Deploy to Cloudflare
 
-Push to `main` to update the [live demo](https://mint-dental-demo.karthiknani347.workers.dev/). Cloudflare Workers Builds runs `npm run build` and then `npx wrangler deploy`. Check the Builds tab of the mint-dental-demo Worker for progress and logs.
+Push to `main` to update the [live demo](https://mint-dental-demo.karthiknani347.workers.dev/). Cloudflare Workers Builds runs `npm run build:cloudflare` and then `npx wrangler deploy`. Check the Builds tab of the mint-dental-demo Worker for progress and logs.
 
 For a manual deployment from the same account, run `npx wrangler login` and then `npm run deploy`. Forks should replace the D1 database ID in wrangler.jsonc with their own. The Worker creates its table on first use.
 
