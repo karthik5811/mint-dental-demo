@@ -14,13 +14,13 @@ For a manual deployment from the same account, run `npx wrangler login` and then
 
 ## Demo walkthrough
 
-Ask Mint AI about hours, submit a contact enquiry, book tomorrow and open Dashboard. Calendar defaults to tomorrow. Notifications shows previews. Mark a visit complete to add its listed fee to revenue. Use My visits to reschedule or cancel a personal booking. All times use UTC. Staff can block entire days. Hourly checks queue one reminder within 24 hours before each non-sample visit.
+Open Mint AI and choose Opening hours, submit a contact enquiry, book tomorrow and open Dashboard. Calendar defaults to tomorrow. Notifications shows previews. Mark a visit complete to add its listed fee to revenue. Use My visits to reschedule or cancel a personal booking. All times use UTC. Staff can block entire days. Hourly checks queue one reminder within 24 hours before each non-sample visit.
 
 ## Optional provider testing
 
 No secrets required for the FAQ fallback or previews. For local provider testing create .dev.vars with one NAME=value per line. For a private deployment use npx wrangler secret put NAME for each setting. Keep paid integrations disabled on public demos until you add abuse protection, authentication and rate limits.
 
-- OPENAI_API_KEY enables gpt-4o-mini for service questions. Only the current question is sent.
+- Mint AI uses five local menu options and does not submit chat messages. For direct chat API requests, OPENAI_API_KEY enables gpt-4o-mini for service questions. Only the current question is sent.
 - RESEND_API_KEY, FROM_EMAIL (verified sender), TEST_EMAIL enable email to a fixed test inbox.
 - WA_TOKEN, WA_ID (phone number ID), WA_VERSION (Graph version including v), TEST_PHONE (international digits) enable opted-in WhatsApp text notifications to a fixed test phone. Use an active customer service window. Outside that window Meta requires approved templates, which this demo does not implement.
 

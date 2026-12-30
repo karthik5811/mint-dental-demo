@@ -10,7 +10,9 @@ import {
   Star,
   Sparkles,
   X,
-  Send,
+  ArrowLeft,
+  CalendarCheck,
+  ChevronDown,
   Menu,
   Clock,
   MapPin,
@@ -61,7 +63,73 @@ const tabs = [
   "Staff",
   "Notifications",
 ];
+function MintChat({ t, names, book, open, close }) {
+  const [topic, choose] = state("menu");
+  const focusReply = React.useCallback(node => {
+    node?.focus({ preventScroll: true });
+  }, []);
+  const booking = t("Book an appointment", "Reservar una cita");
+  const options = [
+    [CalendarDays, booking, "book"],
+    [Smile, t("Services & prices", "Servicios y precios"), "prices"],
+    [Clock, t("Opening hours", "Horario de atención"), "hours"],
+    [CalendarCheck, t("Manage my visits", "Gestionar mis citas"), "visits"],
+    [MessageCircle, t("Contact the clinic", "Contactar con la clínica"), "contact"],
+  ];
+  const prompts = {
+    menu: t("Hi! How can I help you today?", "¡Hola! ¿Cómo puedo ayudarte hoy?"),
+    book: t("Which service would you like to book?", "¿Qué servicio quieres reservar?"),
+    prices: t("Here are our starting prices. Choose a service to see available times.",
+      "Estos son los precios iniciales. Elige un servicio para ver horarios disponibles."),
+    hours: t("We’re open from 09:00 to 17:00 UTC. The last appointment starts at 16:00.",
+      "Abrimos de 09:00 a 17:00 UTC. La última cita comienza a las 16:00."),
+    visits: t("Open My visits to review, reschedule or cancel a booking.",
+      "Abre Mis citas para consultar, cambiar o cancelar una reserva."),
+    contact: t("Send the team a message. For this demo, use sample details only.",
+      "Envía un mensaje al equipo. Para esta demo, usa solo datos ficticios."),
+  };
+  const current = options.find(([, , id]) => id === topic);
+  return (
+    <aside id="mint-chat" aria-label="Mint AI">
+      <div className="mint-head">
+        <span><Sparkles size={22} /></span>
+        <div>Mint AI<small>{t("Virtual receptionist", "Recepción virtual")}</small></div>
+        <button aria-label={t("Minimize chat", "Minimizar chat")} onClick={close}>
+          <ChevronDown />
+        </button>
+      </div>
+      <div className="mint-body" key={topic}>
+        {current && <div className="mint-choice">{current[1]}</div>}
+        <div className="mint-reply" tabIndex={-1} ref={focusReply}>{prompts[topic]}</div>
+        {topic === "menu" ? options.map(([Icon, label, id]) => (
+          <button key={id} onClick={() => choose(id)}>
+            <Icon size={19} />{label}<ChevronRight size={17} />
+          </button>
+        )) : topic === "prices" || topic === "book" ? names.map((name, i) => (
+          <button key={i} onClick={() => book(i)}>
+            {name}<strong>${prices[i]}</strong><ChevronRight size={17} />
+          </button>
+        )) : (
+          <button className="primary" onClick={() => topic === "hours" ? choose("book") : open(topic)}>
+            {topic === "hours" ? booking : topic === "visits" ? t("My visits", "Mis citas") : t("Write a message", "Escribir un mensaje")}
+            <ArrowRight size={17} />
+          </button>
+        )}
+        {current && (
+          <button className="mint-back" onClick={() => choose("menu")}>
+            <ArrowLeft size={16} />{t("All options", "Todas las opciones")}
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}
 function App() {
+  const launcher = React.useRef(null);
+  function closeChat() {
+    open("");
+    launcher.current?.focus({ preventScroll: true });
+  }
   const [d, set] = state(seed),
     [page, open] = state(""),
     [es, lang] = state(false),
@@ -105,9 +173,9 @@ function App() {
   }, []);
   useEffect(() => {
     error("");
-    document.body.style.overflow = page ? "hidden" : "";
+    document.body.style.overflow = page && page !== "chat" ? "hidden" : "";
     const key = (e) => {
-      if (e.key === "Escape") open("");
+      if (e.key === "Escape") page === "chat" ? closeChat() : open("");
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -320,11 +388,14 @@ function App() {
           </p>
         </div>
       </footer>
-      <button className="bubble" aria-label={chat} onClick={() => open("chat")}>
-        <MessageCircle size={28} />
-        <i />
+      <button className="bubble" ref={launcher} aria-expanded={page === "chat"}
+        aria-label={page === "chat" ? t("Close chat", "Cerrar chat") : chat}
+        onClick={() => page === "chat" ? closeChat() : open("chat")}>
+        {page === "chat" ? <X size={26} /> : <><MessageCircle size={28} /><i /></>}
       </button>
-      {page && (
+      {page === "chat" ? (
+        <MintChat t={t} names={names} book={book} open={open} close={closeChat} />
+      ) : page && (
         <div
           className="overlay"
           onMouseDown={(e) => {
@@ -453,56 +524,6 @@ function App() {
                 <h2>{vis}</h2>
                 {booking}
                 {rows(visits.filter((x) => !x.sample))}
-              </>
-            )}
-            {page === "chat" && (
-              <>
-                <h2>Mint AI</h2>
-                <small>
-                  {t(
-                    "Demo receptionist · Please avoid personal health details",
-                    "Demo · Evita datos personales",
-                  )}
-                </small>
-                <p>
-                  {t(
-                    "Hi! How can I help with services, hours or booking?",
-                    "¡Hola! ¿Preguntas sobre servicios, horarios o citas?",
-                  )}
-                </p>
-                <div
-                  className="log"
-                  ref={(el) => {
-                    if (el) el.scrollTop = el.scrollHeight;
-                  }}
-                >
-                  {history}
-                </div>
-                <form
-                  className="ask"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const input = e.target.q;
-                    if (input.value.trim())
-                      api(
-                        { type: "chat", q: input.value, es },
-                        () => (input.value = ""),
-                      );
-                  }}
-                >
-                  <input
-                    required
-                    name="q"
-                    placeholder={t("Ask a question…", "Pregunta…")}
-                  />
-                  <button aria-label="Send" disabled={busy} className="primary">
-                    <Send size={18} />
-                  </button>
-                </form>
-                <div className="row">
-                  {booking}
-                  <button onClick={() => open("contact")}>{contact}</button>
-                </div>
               </>
             )}
             {page === "contact" && (
